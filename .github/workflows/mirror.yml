@@ -1,0 +1,26 @@
+# Mozilla 번역 모델 사본을 GitHub Releases에 올립니다. Actions 탭에서 'Run workflow'로 돌립니다.
+name: mirror models
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '릴리스 태그(예: models-2026-12-18)'
+        required: true
+        default: 'models-2026-12-18'
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: 모델 받기와 해시 확인
+        run: python3 tools/mirror.py out
+      - name: 릴리스에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Mozilla 번역 모델 사본. 출처: Mozilla 공개 저장소(moz-fx-translations-data--303e-prod-translations-data). 사용 조건: MPL-2.0. 목록: db__models.json, 해시: SHA256SUMS."
+          gh release upload "$TAG" out/* --clobber

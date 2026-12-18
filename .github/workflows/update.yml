@@ -1,0 +1,48 @@
+# Mozilla 번역 모델 사본을 GitHub Releases에 올립니다.
+# 매주 월요일(UTC 03:17)에 Mozilla 목록을 보고, 고른 모델(경로·해시)이 지난 릴리스와 다를 때만 새 릴리스를 만듭니다.
+# Actions 탭에서 'Run workflow'로 바로 돌릴 수도 있습니다(force를 켜면 같아도 새로 만듦).
+# Recto는 releases/latest/download/<파일>로 받으므로, 새 릴리스가 '최신'이 되면 확장을 고치지 않아도 따라갑니다.
+name: update models
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '모델이 같아도 새 릴리스를 만듦'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: update-models
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FORCE: ${{ inputs.force || false }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 바뀌었는지 확인
+        id: check
+        run: |
+          NEW=$(python3 tools/mirror.py --signature)
+          if gh release download --pattern db__models.json -D prev 2>/dev/null; then OLD=$(python3 tools/mirror.py --signature prev/db__models.json); else OLD=none; fi
+          echo "새 지문 $NEW / 지난 릴리스 $OLD"
+          if [ "$NEW" = "$OLD" ] && [ "$FORCE" != "true" ]; then echo "바뀐 모델 없음"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          TAG=$(python3 tools/mirror.py --tag)
+          if gh release view "$TAG" >/dev/null 2>&1; then TAG="$TAG-$(date -u +%H%M)"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "go=yes" >> "$GITHUB_OUTPUT"
+      - name: 모델 받기와 해시 확인
+        if: steps.check.outputs.go == 'yes'
+        run: python3 tools/mirror.py out
+      - name: 릴리스 만들기(최신으로 표시)
+        if: steps.check.outputs.go == 'yes'
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          gh release create "$TAG" out/* --latest --title "$TAG" --notes "Mozilla 번역 모델 사본. 출처: Mozilla 공개 저장소(moz-fx-translations-data--303e-prod-translations-data). 사용 조건: MPL-2.0. 목록: db__models.json, 해시: SHA256SUMS."

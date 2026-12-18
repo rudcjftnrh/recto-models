@@ -6,4 +6,5 @@ Recto(크롬 확장)의 기기 안 번역에 쓰는 Mozilla 번역 모델의 사
 - 사용 조건: Mozilla Public License 2.0(LICENSE). Mozilla의 번역 모델 저장소(mozilla/translations, mozilla/firefox-translations-models)가 밝힌 조건을 따릅니다.
 - 담긴 것: Recto가 다루는 현대어와 영어 사이의 출시 모델 전부(PC용 base, 휴대전화용 base-memory, 작은 tiny). 영어가 아닌 두 언어 사이는 영어를 거쳐 번역합니다.
 - 파일은 저장소가 아니라 Releases 첨부 파일로 둡니다(저장소 크기 권장선 1GB를 넘기 때문). 첨부 파일 이름은 원래 경로의 `/`를 `__`로 바꾼 것입니다. 각 릴리스에 고른 모델의 목록(`db__models.json`)과 파일 해시(`SHA256SUMS`)가 함께 있습니다.
-- 만드는 법: Actions 탭의 'mirror models'를 태그를 넣어 돌립니다(`tools/mirror.py`). 모델 파일은 목록의 해시와 맞을 때만 올라갑니다.
+- 갱신: Actions의 'update models'가 매주 월요일(UTC 03:17) Mozilla 목록을 보고, 고른 모델의 경로·해시가 지난 릴리스와 다를 때만 새 릴리스를 만들어 '최신'으로 표시합니다(`tools/mirror.py`). Actions 탭에서 바로 돌릴 수도 있습니다. 모델 파일은 목록의 해시와 맞을 때만 올라갑니다.
+- Recto는 `releases/latest/download/<첨부 파일>`로 받으므로 새 릴리스를 따라 저절로 바뀝니다.

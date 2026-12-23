@@ -15,7 +15,7 @@ export const CATALOG = {
     { id: 'claude-fable-5-2', name: 'Claude Fable 5.2', off: 'low', price: P(8, 40, 10, 0.2) },
     { id: 'claude-opus-5-6', name: 'Claude Opus 5.6', off: 'low', price: P(4, 20, 5, 0.2) },
     { id: 'claude-opus-5-5', name: 'Claude Opus 5.5', off: 'low', price: P(4, 20, 5, 0.2) },
-    { id: 'claude-sonnet-5-6', name: 'Claude Sonnet 5.6', off: 'low', price: P(2, 10, 2.5, 0.1) },
+    { id: 'claude-sonnet-5-6', name: 'Claude Sonnet 5.6', off: 'low', effort: 'medium', price: P(2, 10, 2.5, 0.1) }, // 강도와 추천: 12-23 측정(dev/holdout/spec.md). xhigh는 품질이 더 높지만 비용 1.84배, 시간 1.51배
     { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', off: 'between_tools', price: P(2, 10, 2.5, 0.1) },
     { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5', off: 'disabled', price: P(0.1, 0.5, 0.125, 0.01), long: { over: 100000, ...P(0.5, 2.5, 0.625, 0.05) } },
     { id: 'claude-fable-5-1', name: 'Claude Fable 5.1', off: 'low', price: P(10, 50, 12.5, 1), old: true },
@@ -61,7 +61,7 @@ export const CATALOG = {
     gemini: { light: 'gemini-3.8-flash', mid: 'gemini-4-hydrogen', strong: 'gemini-4-neon' },
     openai: { light: 'oa:gpt-6-luna', mid: 'oa:gpt-6.2-sol', strong: 'oa:gpt-6.3-astra' },
   },
-  main: { claude: 'claude-sonnet-5-5', gemini: 'gemini-4-neon', openai: 'oa:gpt-6.2-sol' },
+  main: { claude: 'claude-sonnet-5-6', gemini: 'gemini-4-neon', openai: 'oa:gpt-6.2-sol' },
 };
 
 export const COMPANIES = ['claude', 'gemini', 'openai'];
